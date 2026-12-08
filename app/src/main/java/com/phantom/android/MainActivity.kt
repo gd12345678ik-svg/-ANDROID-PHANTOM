@@ -15,13 +15,13 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.VideoView
 
 class MainActivity : Activity() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val pinCode = "githobtube45646"
     private var exitPressed = false
-    private var seconds = 5
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,12 +47,9 @@ class MainActivity : Activity() {
         } else {
             @Suppress("DEPRECATION")
             window.decorView.systemUiVisibility =
-                (View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+                View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
         }
     }
 
@@ -60,7 +57,7 @@ class MainActivity : Activity() {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(30, 30, 30, 30)
+            setPadding(25, 25, 25, 25)
             setBackgroundColor(Color.BLACK)
         }
     }
@@ -97,17 +94,19 @@ class MainActivity : Activity() {
         val layout = makeScreen()
 
         addText(layout, "WARNING", 30f, Color.RED)
+
         addText(
             layout,
             "Flashing lights and loud sounds.\n" +
             "Horror scenes and jump scares.\n" +
-            "Camera usage during the experience.",
+            "Camera use requires permission.\n" +
+            "Do not continue if you feel unwell.",
             18f,
             Color.WHITE
         )
 
         addButton(layout, "I AGREE") {
-            showMainScreen()
+            playVideo()
         }
 
         addButton(layout, "EXIT") {
@@ -117,8 +116,56 @@ class MainActivity : Activity() {
         setContentView(layout)
     }
 
+    private fun playVideo() {
+        val video = VideoView(this)
+
+        setContentView(video)
+
+        val videoId = resources.getIdentifier(
+            "prank",
+            "raw",
+            packageName
+        )
+
+        if (videoId == 0) {
+            showVideoError()
+            return
+        }
+
+        video.setVideoPath(
+            "android.resource://$packageName/$videoId"
+        )
+
+        video.setOnCompletionListener {
+            showMainScreen()
+        }
+
+        video.setOnErrorListener { _, _, _ ->
+            showVideoError()
+            true
+        }
+
+        video.start()
+    }
+
+    private fun showVideoError() {
+        val layout = makeScreen()
+
+        addText(
+            layout,
+            "VIDEO ERROR\n\nПроверь файл prank.mp4",
+            22f,
+            Color.RED
+        )
+
+        addButton(layout, "ПРОДОЛЖИТЬ") {
+            showMainScreen()
+        }
+
+        setContentView(layout)
+    }
+
     private fun showMainScreen() {
-        exitPressed = false
         val layout = makeScreen()
 
         addText(
@@ -155,7 +202,7 @@ class MainActivity : Activity() {
         addButton(layout, "ВЫЙТИ") {
             if (!exitPressed) {
                 exitPressed = true
-                showDeletion()
+                showExitSimulation()
             } else {
                 finish()
             }
@@ -164,29 +211,22 @@ class MainActivity : Activity() {
         setContentView(layout)
     }
 
-    private fun showDeletion() {
+    private fun showExitSimulation() {
         val layout = makeScreen()
         setContentView(layout)
 
-        seconds = 5
-
         addText(
             layout,
-            "УДАЛЕНИЕ ДАННЫХ",
-            28f,
+            "ИМИТАЦИЯ УДАЛЕНИЯ ДАННЫХ",
+            25f,
             Color.RED
         )
 
-        addText(
-            layout,
-            "ПРОЦЕСС ДЛИТСЯ 5 СЕКУНД",
-            20f,
-            Color.WHITE
-        )
+        var seconds = 5
 
         val timer = TextView(this).apply {
             textSize = 35f
-            setTextColor(Color.RED)
+            setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
         }
 
